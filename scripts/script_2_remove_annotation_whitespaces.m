@@ -20,8 +20,9 @@ xdfFiles = {
 for i = 1:length(xdfFiles)
     xdfFile = xdfFiles{i};
 
-    % Get base name without .xdf extension
+    % Use the recording name without .xdf or a trailing _eeg for the CSVs
     [~, baseName, ~] = fileparts(xdfFile);
+    baseName = regexprep(baseName, '_eeg$', '');
 
     % Define expected _events.csv file
     eventsFile = baseName + "_events.csv";

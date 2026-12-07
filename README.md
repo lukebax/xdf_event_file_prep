@@ -51,6 +51,10 @@ Follow these five steps in sequence:
   - `*_events.csv` — editable file where you'll later annotate each event
   - `*_urevents.csv` — read-only backup (do not modify)
 
+If the recording name ends in `_eeg.xdf`, the CSV filenames omit the final `_eeg`. For example, `run-01_eeg.xdf` produces `run-01_events.csv` and `run-01_urevents.csv`.
+
+In both CSVs, `datetime` gives the date and time of each event. The script adds the elapsed time since the recording began (`time_sec`) to the start time stored in the XDF. It writes the result in ISO 8601 format, for example `2026-11-24T13:41:56` (24 November 2026 at 13:41:56). If the XDF has no usable start time, `NaT` means the event’s date and time are unknown. You can still use `time_sec`.
+
 ### Step 2: Manually Edit the Event Table(s)
 - Open each `*_events.csv` file in Excel or other spreadsheet editor.
 - Review the events, delete unwanted rows (e.g. false triggers).
@@ -69,6 +73,7 @@ Follow these five steps in sequence:
   - Each unique annotation
   - Total number of occurrences
   - Number of files it appears in
+- The checker skips blank annotation cells. If a file has no labels, it names that file and continues with the others. If all files have blank annotations, the summary contains just the column headings.
 - Open and review `events_check.csv`. If you notice typos or unexpected entries, return to Step 2 and fix the annotation(s), then re-run Steps 3 and 4.
 
 ### Step 5: Backup Your Data

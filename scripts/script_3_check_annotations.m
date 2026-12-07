@@ -27,8 +27,9 @@ fileAnnotationMap = containers.Map();
 for i = 1:length(xdfFiles)
     xdfFile = xdfFiles{i};
 
-    % Get base name without .xdf extension
+    % Use the recording name without .xdf or a trailing _eeg for the CSVs
     [~, baseName, ~] = fileparts(xdfFile);
+    baseName = regexprep(baseName, '_eeg$', '');
 
     % Define expected _events.csv file
     eventsFile = baseName + "_events.csv";
@@ -39,17 +40,24 @@ for i = 1:length(xdfFiles)
         continue;
     end
 
-    % Read the file
-    T = readtable(eventsFile, 'TextType', 'string');
-
-    % Check for annotation column
-    if ~ismember('annotation', T.Properties.VariableNames)
+    % Read only the annotation column, treating even empty cells as text
+    opts = detectImportOptions(eventsFile);
+    if ~ismember('annotation', opts.VariableNames)
         warning('No annotation column in %s. Skipping.', eventsFile);
         continue;
     end
 
-    % Get non-empty annotations
-    annotationsInFile = T.annotation(strlength(T.annotation) > 0);
+    opts = setvartype(opts, 'annotation', 'string');
+    opts.SelectedVariableNames = {'annotation'};
+    T = readtable(eventsFile, opts);
+
+    % Count only populated labels
+    hasLabel = ~ismissing(T.annotation) & strlength(strtrim(T.annotation)) > 0;
+    annotationsInFile = T.annotation(hasLabel);
+    if isempty(annotationsInFile)
+        fprintf('No annotations found in %s. Continuing.\n', eventsFile);
+        continue;
+    end
     allAnnotations = [allAnnotations; annotationsInFile];
 
     % Track which files each annotation appears in

@@ -28,8 +28,9 @@ for i = 1:length(xdfFiles)
         continue;
     end
 
-    % Get base name without .xdf extension
+    % Use the recording name without .xdf or a trailing _eeg for the CSVs
     [~, baseName, ~] = fileparts(xdfFile);
+    baseName = regexprep(baseName, '_eeg$', '');
 
     % Define expected output CSV filenames
     eventsFile   = baseName + "_events.csv";
@@ -109,6 +110,9 @@ for i = 1:length(xdfFiles)
         % Round timing fields
         eventTable.time_sec = round(eventTable.time_sec, 3);
         eventTable.time_diff_sec = round(eventTable.time_diff_sec, 3);
+
+        % Write event dates and times in ISO 8601 format in both CSVs
+        eventTable.datetime.Format = 'yyyy-MM-dd''T''HH:mm:ss';
 
         % Save editable events CSV
         writetable(eventTable, eventsFile, 'Delimiter', ',');
